@@ -1,0 +1,1 @@
+{"compilerOptions":{"lib":["ES2022"],"resolveJsonModule":true,"tsBuildInfoFile":"./.tsbuildinfo.server","types":["bun","node"]},"extends":"../tsconfig.base.json","include":["src/**/*","../api/**/*","../scripts/**/*"]}
