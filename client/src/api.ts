@@ -8,7 +8,7 @@ import type {
   Settings,
   TxnOut,
   UserOut,
-} from "../../server/src/actions";
+} from "../../server/src/actions.js";
 
 export type { BookOut, HoldOut, MemberOut, Settings, TxnOut, UserOut };
 
