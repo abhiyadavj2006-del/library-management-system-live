@@ -1,8 +1,8 @@
 // Vercel serverless API route (Node runtime).
 // Single endpoint mirroring the old space-sdk RPC: POST /api/actions with
 // JSON body { action, args }. Returns { ok: true, data } or { ok: false, error }.
-import { getDb } from "../server/src/db";
-import { dispatchAction } from "../server/src/actions";
+import { getDb } from "../server/src/db.js";
+import { dispatchAction } from "../server/src/actions.js";
 
 type Req = { method?: string; body?: unknown };
 type Res = {

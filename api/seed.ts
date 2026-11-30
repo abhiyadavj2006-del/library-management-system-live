@@ -7,8 +7,9 @@
 // Protected: requires the secret to match the SEED_SECRET env var. If
 // SEED_SECRET is not set, seeding is refused outright. The seed itself is
 // idempotent (upserts by id), so calling it twice is harmless.
-import { Pool } from "pg";
-import { seedDatabase } from "../server/src/seed-data";
+import pg from "pg";
+const { Pool } = pg;
+import { seedDatabase } from "../server/src/seed-data.js";
 
 type Req = { method?: string; body?: unknown };
 type Res = {
