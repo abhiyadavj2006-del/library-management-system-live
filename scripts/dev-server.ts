@@ -5,8 +5,8 @@
 // Usage:  DATABASE_URL=postgres://... bun ./scripts/dev-server.ts
 //         (defaults to the local test DB if DATABASE_URL is unset)
 import { join } from "node:path";
-import actionsHandler from "../api/actions";
-import seedHandler from "../api/seed";
+import actionsHandler from "../api/actions.js";
+import seedHandler from "../api/seed.js";
 
 const PORT = Number(process.env.PORT ?? 3100);
 const PUBLIC_DIR = join(import.meta.dir, "..", "public");

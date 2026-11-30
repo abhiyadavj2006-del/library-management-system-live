@@ -2,8 +2,9 @@
 // server/src/seed-data.ts). Idempotent — safe to re-run.
 //
 // Usage:  DATABASE_URL=postgres://... bun run seed
-import { Pool } from "pg";
-import { seedDatabase } from "../server/src/seed-data";
+import pg from "pg";
+const { Pool } = pg;
+import { seedDatabase } from "../server/src/seed-data.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) {

@@ -5,10 +5,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
-import * as schema from "../server/src/schema";
-import { dispatchAction } from "../server/src/actions";
-import { hashPassword } from "../server/src/auth";
+import pg from "pg";
+const { Pool } = pg;
+import * as schema from "../server/src/schema.js";
+import { dispatchAction } from "../server/src/actions.js";
+import { hashPassword } from "../server/src/auth.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
