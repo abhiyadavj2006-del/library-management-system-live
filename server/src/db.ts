@@ -3,12 +3,14 @@
 // DATABASE_URL is the Supabase Postgres connection string (transaction
 // pooler on port 6543 works best for serverless).
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
-import * as schema from "./schema";
+import pg from "pg";
+import type { Pool as PoolType } from "pg";
+const { Pool } = pg;
+import * as schema from "./schema.js";
 
 export type Db = NodePgDatabase<typeof schema>;
 
-let pool: Pool | null = null;
+let pool: PoolType | null = null;
 let db: Db | null = null;
 
 export function getDb(): Db {

@@ -6,8 +6,8 @@
 // renewals, hold/reserve queue, salted-hash login with session tokens.
 import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import type { Db } from "./db";
-import * as schema from "./schema";
+import type { Db } from "./db.js";
+import * as schema from "./schema.js";
 import {
   createSession,
   deleteSession,
@@ -17,7 +17,7 @@ import {
   requireLogin,
   verifyPassword,
   type SessionUser,
-} from "./auth";
+} from "./auth.js";
 import seedBooks from "./seed-books.json" with { type: "json" };
 
 // ---------------------------------------------------------------- helpers

@@ -3,28 +3,96 @@
 //  - api/seed.ts (Vercel route: POST /api/seed { secret }, for networks
 //    that can reach Supabase Postgres — e.g. right after deploy)
 // The data was extracted from the live Muse space demo on 30 Nov 2026:
-// 159 AKTU books (seed-books.json), 6 members, 8 login users, 12
+// 159 AKTU books (seed-books.ts), 6 members, 8 login users, 12
 // transactions. Upserts by id, so re-running is safe.
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+//
+// NOTE (30 Nov 2026 fix): no filesystem reads here. The migration SQL is
+// inlined and the book list lives in seed-books.ts, because Vercel's
+// serverless functions run as ESM and cannot rely on readFileSync paths
+// surviving the bundle. All relative imports use explicit .js extensions
+// for the same reason (Node ESM does not resolve extensionless paths).
 import type { Pool } from "pg";
-import { hashPassword } from "./auth";
+import { hashPassword } from "./auth.js";
+import { SEED_BOOKS_DATA } from "./seed-books.js";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const root = join(__dirname, "..", ".."); // server/src -> project root
-
-export const MIGRATION_SQL = readFileSync(join(root, "drizzle/0001_postgres.sql"), "utf8");
-
-type SeedBook = {
+export type SeedBook = {
   id: number; title: string; author: string; isbn: string; category: string;
   publisher: string; editionYear: number | null; totalCopies: number;
   shelf: string; semester: string; coverUrl: string | null;
 };
 
-export const SEED_BOOKS = JSON.parse(
-  readFileSync(join(root, "server/src/seed-books.json"), "utf8"),
-) as SeedBook[];
+export const MIGRATION_SQL = `
+CREATE TABLE IF NOT EXISTS books (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  isbn TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'General',
+  publisher TEXT NOT NULL DEFAULT '',
+  edition_year INTEGER,
+  total_copies INTEGER NOT NULL DEFAULT 1,
+  shelf TEXT NOT NULL DEFAULT '',
+  semester TEXT NOT NULL DEFAULT '',
+  cover_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS members (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  roll_no TEXT NOT NULL UNIQUE,
+  branch TEXT NOT NULL DEFAULT 'CSE',
+  member_type TEXT NOT NULL DEFAULT 'Student',
+  phone TEXT NOT NULL DEFAULT '',
+  class_section TEXT NOT NULL DEFAULT '',
+  semester TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS transactions (
+  id SERIAL PRIMARY KEY,
+  book_id INTEGER NOT NULL,
+  member_id INTEGER NOT NULL,
+  issue_date TEXT NOT NULL,
+  due_date TEXT NOT NULL,
+  return_date TEXT,
+  fine_amount INTEGER NOT NULL DEFAULT 0,
+  fine_paid BOOLEAN NOT NULL DEFAULT FALSE,
+  fine_paid_date TEXT,
+  renewals INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'issued',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'Student',
+  member_id INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS holds (
+  id SERIAL PRIMARY KEY,
+  book_id INTEGER NOT NULL,
+  member_id INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'waiting',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS settings (
+  id INTEGER PRIMARY KEY,
+  institution_name TEXT NOT NULL DEFAULT 'Goel Institute of Technology and Management',
+  fine_per_day INTEGER NOT NULL DEFAULT 1,
+  loan_days INTEGER NOT NULL DEFAULT 14,
+  max_books INTEGER NOT NULL DEFAULT 3,
+  max_renewals INTEGER NOT NULL DEFAULT 2
+);
+`;
+
+export const SEED_BOOKS: SeedBook[] = SEED_BOOKS_DATA;
 
 // Members as in the live demo (ids kept so transactions stay linked).
 export const MEMBERS = [

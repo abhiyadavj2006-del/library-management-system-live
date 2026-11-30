@@ -4,8 +4,8 @@
 // returned to the client. Same scheme as the Muse space demo.
 import { pbkdf2Sync, randomBytes, timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
-import type { Db } from "./db";
-import * as schema from "./schema";
+import type { Db } from "./db.js";
+import * as schema from "./schema.js";
 
 const ITERATIONS = 60000;
 
